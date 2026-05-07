@@ -35,4 +35,16 @@ while True:
     cobra = pygame.draw.rect(tela, (10, 255, 10), (cobra_x, cobra_y, 100, 100), 0, 5) # Cobra
     maca = pygame.draw.rect(tela, (255, 10, 10), (maca_x, maca_y, 100, 100), 0, 5)
 
+
+    # Controlando a movimentação da cobra pelo teclado 
+
+    if pygame.key.get_pressed()[K_j]:
+        cobra_x -= 1
+    if pygame.key.get_pressed()[K_l]:
+        cobra_x += 1
+    if pygame.key.get_pressed()[K_i]:
+        cobra_y -= 1
+    if pygame.key.get_pressed()[K_k]:
+        cobra_y += 1
+
     pygame.display.update()
