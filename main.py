@@ -9,24 +9,40 @@ from sys import exit
 # Inicializando as variaveis globais da lib
 pygame.init()
 
+# Sons
+pygame.mixer_music.set_volume(0.1)
+pygame.mixer_music.load('assets/sounds/fundo.mp3')
+pygame.mixer_music.play(-1)
+
+som_colisao = pygame.mixer.Sound('assets/sounds/smw_coin.wav')
+
 # Configurações da tela de jogo
 tela_x = 1200
 tela_y = 700
 tela = pygame.display.set_mode((tela_x, tela_y))
 pygame.display.set_caption('Snack game developer by André Mahina')
+framer = pygame.time.Clock()
 
 # Textos na tela, (Fonte, cor e tamanho)
 fonte = pygame.font.SysFont('arial', 22, True)
 pontos = 0
+
 # Configuração dos objetos cobra e maçã
 cobra_x = tela_x / 2 + 50
 cobra_y = tela_y / 2 + 50
+cobra_corpo = []
+tamanho = 5
+
+def cobra_crescer(corpo):
+    for parte in corpo:
+        pygame.draw.rect(tela, (10, 255, 10), (parte[0], parte[1], 50, 50), 0)
 
 maca_x = randint(1, 11) * 100
 maca_y = randint(1, 6) * 100
 
 # Loop que mantem o jogo rodando até o usuario fechar a janela
 while True:
+    framer.tick(10)
     tela.fill((255, 255, 255)) # Cor da tela
 
     # Placar de pontuação
@@ -38,26 +54,36 @@ while True:
         if evento.type == QUIT:
             exit()
 
-    cobra = pygame.draw.rect(tela, (10, 255, 10), (cobra_x, cobra_y, 100, 100), 0, 5) # Cobra
-    maca = pygame.draw.rect(tela, (255, 10, 10), (maca_x, maca_y, 100, 100), 0, 5)
+    cobra = pygame.draw.rect(tela, (10, 255, 10), (cobra_x, cobra_y, 50, 50), 0) # Cobra
+    maca = pygame.draw.rect(tela, (255, 10, 10), (maca_x, maca_y, 50, 50), 0, 5)
 
     # Controlando a movimentação da cobra pelo teclado 
 
     if pygame.key.get_pressed()[K_j]:
-        cobra_x -= 1
-    if pygame.key.get_pressed()[K_l]:
-        cobra_x += 1
-    if pygame.key.get_pressed()[K_i]:
-        cobra_y -= 1
-    if pygame.key.get_pressed()[K_k]:
-        cobra_y += 1
+        cobra_x -= 50
+    elif pygame.key.get_pressed()[K_l]:
+        cobra_x += 50
+    elif pygame.key.get_pressed()[K_i]:
+        cobra_y -= 50
+    elif pygame.key.get_pressed()[K_k]:
+        cobra_y += 50
 
     # Colisão entre a cobra e a maçã (Cobra comeu a maçã)
     if cobra.colliderect(maca):
         maca_x = randint(1, 11) * 100
         maca_y = randint(1, 6) * 100
         pontos += 1
-        
+        som_colisao.play()
+        tamanho += 1
+
+    cabeca_cobra = []
+    cabeca_cobra.append(cobra_x)
+    cabeca_cobra.append(cobra_y)
+    cobra_corpo.append(cabeca_cobra)
+
+    cobra_crescer(cobra_corpo)
+    if len(cobra_corpo) > tamanho:
+        del cobra_corpo[0]
     tela.blit(texto_formatado, (10, 10))
 
     pygame.display.update()
