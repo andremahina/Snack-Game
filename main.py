@@ -33,6 +33,9 @@ cobra_y = tela_y / 2 + 50
 cobra_corpo = []
 tamanho = 5
 
+x_controle = 20
+y_controle = 0
+
 def cobra_crescer(corpo):
     for parte in corpo:
         pygame.draw.rect(tela, (10, 255, 10), (parte[0], parte[1], 50, 50), 0)
@@ -40,6 +43,7 @@ def cobra_crescer(corpo):
 maca_x = randint(1, 11) * 100
 maca_y = randint(1, 6) * 100
 
+velocidade = 50
 # Loop que mantem o jogo rodando até o usuario fechar a janela
 while True:
     framer.tick(10)
@@ -49,24 +53,44 @@ while True:
     mensagem = f'Pontos {pontos}'
     texto_formatado = fonte.render(mensagem, True, (0, 0, 0))
 
+
     # Capturando eventos ocorrendo no jogo
     for evento in pygame.event.get():
         if evento.type == QUIT:
             exit()
+        
+        if evento.type == KEYDOWN:
+            if evento.key == K_j:
+                if x_controle == velocidade:
+                    pass
+                else:
+                    x_controle = -velocidade
+                    y_controle = 0
+
+            elif evento.key == K_l:
+                if x_controle == -velocidade:
+                    pass
+                else:
+                    x_controle = velocidade
+                    y_controle = 0
+            elif evento.key == K_i:
+                if y_controle == velocidade:
+                    pass
+                else:   
+                    x_controle = 0
+                    y_controle = -velocidade
+            elif evento.key == K_k:
+                if y_controle == -velocidade:
+                    pass
+                else:
+                    x_controle = 0
+                    y_controle = velocidade
+        
+    cobra_x += x_controle
+    cobra_y += y_controle
 
     cobra = pygame.draw.rect(tela, (10, 255, 10), (cobra_x, cobra_y, 50, 50), 0) # Cobra
     maca = pygame.draw.rect(tela, (255, 10, 10), (maca_x, maca_y, 50, 50), 0, 5)
-
-    # Controlando a movimentação da cobra pelo teclado 
-
-    if pygame.key.get_pressed()[K_j]:
-        cobra_x -= 50
-    elif pygame.key.get_pressed()[K_l]:
-        cobra_x += 50
-    elif pygame.key.get_pressed()[K_i]:
-        cobra_y -= 50
-    elif pygame.key.get_pressed()[K_k]:
-        cobra_y += 50
 
     # Colisão entre a cobra e a maçã (Cobra comeu a maçã)
     if cobra.colliderect(maca):
@@ -84,6 +108,7 @@ while True:
     cobra_crescer(cobra_corpo)
     if len(cobra_corpo) > tamanho:
         del cobra_corpo[0]
+        
     tela.blit(texto_formatado, (10, 10))
 
     pygame.display.update()
